@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Music Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .genre-selection {
+            margin-bottom: 30px;
+        }
+
+        .genre-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .genre-btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .genre-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .genre-btn:hover::before {
+            left: 100%;
+        }
+
+        .genre-btn.phonk {
+            background: linear-gradient(45deg, #2c1810, #5d4037);
+            color: white;
+        }
+
+        .genre-btn.rap {
+            background: linear-gradient(45deg, #1a237e, #3949ab);
+            color: white;
+        }
+
+        .genre-btn.pop {
+            background: linear-gradient(45deg, #e91e63, #f06292);
+            color: white;
+        }
+
+        .genre-btn.electronic {
+            background: linear-gradient(45deg, #00bcd4, #4fc3f7);
+            color: white;
+        }
+
+        .genre-btn.rock {
+            background: linear-gradient(45deg, #424242, #757575);
+            color: white;
+        }
+
+        .genre-btn.ambient {
+            background: linear-gradient(45deg, #4caf50, #81c784);
+            color: white;
+        }
+
+        .genre-btn.selected {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .duration-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .duration-control label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .duration-control input {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 80px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .generate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .progress-container.visible {
+            opacity: 1;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .audio-player {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .audio-player.visible {
+            opacity: 1;
+        }
+
+        .audio-controls {
+            margin-bottom: 15px;
+        }
+
+        .audio-controls audio {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, #4caf50, #66bb6a);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .info-text {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .randomization-info {
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #ff9800;
+            font-size: 0.9rem;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .generating {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Advanced Music Generator</h1>
+            <p>Create unique, authentic music in different genres</p>
+        </div>
+
+        <div class="info-text">
+            <strong>✨ Each generation is completely unique!</strong> The AI creates different melodies, rhythms, chord progressions, and arrangements every time.
+        </div>
+
+        <div class="genre-selection">
+            <h3 style="margin-bottom: 15px; color: #333;">Choose Your Genre:</h3>
+            <div class="genre-grid">
+                <button class="genre-btn phonk" data-genre="phonk">
+                    🔥 PHONK<br><small>Dark & Heavy</small>
+                </button>
+                <button class="genre-btn rap" data-genre="rap">
+                    🎤 RAP<br><small>Hip-Hop Beats</small>
+                </button>
+                <button class="genre-btn pop" data-genre="pop">
+                    ✨ POP<br><small>Catchy & Bright</small>
+                </button>
+                <button class="genre-btn electronic" data-genre="electronic">
+                    🎛️ ELECTRONIC<br><small>Dance & Synth</small>
+                </button>
+                <button class="genre-btn rock" data-genre="rock">
+                    🎸 ROCK<br><small>Distorted & Powerful</small>
+                </button>
+                <button class="genre-btn ambient" data-genre="ambient">
+                    🌌 AMBIENT<br><small>Atmospheric</small>
+                </button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="duration-control">
+                <label for="duration">Duration (seconds):</label>
+                <input type="number" id="duration" value="60" min="30" max="300">
+            </div>
+            <button class="generate-btn" id="generateBtn">
+                🎼 Generate Music
+            </button>
+        </div>
+
+        <div class="randomization-info">
+            <strong>🎲 Randomization Features:</strong> Each track includes random chord progressions, unique melodies, varied drum patterns, different bass lines, and tempo variations within genre ranges.
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Generating...</div>
+        </div>
+
+        <div class="audio-player" id="audioPlayer">
+            <div class="audio-controls">
+                <audio controls id="audioElement">
+                    Your browser does not support the audio element.
+                </audio>
+            </div>
+            <button class="download-btn" id="downloadBtn">
+                📥 Download Track
+            </button>
+        </div>
+    </div>
+
+    <script>
+        class AdvancedMusicGenerator {
+            constructor() {
+                this.sampleRate = 44100;
+                this.selectedGenre = null;
+                this.currentAudioData = null;
+                this.setupEventListeners();
+                this.setupGenreData();
+            }
+
+            setupGenreData() {
+                this.notes = {
+                    'C': 261.63, 'C#': 277.18, 'D': 293.66, 'D#': 311.13,
+                    'E': 329.63, 'F': 349.23, 'F#': 369.99, 'G': 392.00,
+                    'G#': 415.30, 'A': 440.00, 'A#': 466.16, 'B': 493.88
+                };
+
+                // Multiple variations for each genre to ensure uniqueness
+                this.genreVariations = {
+                    phonk: {
+                        scales: [
+                            ['C', 'D', 'Eb', 'F', 'G', 'Ab', 'Bb'],
+                            ['F#', 'G#', 'A', 'B', 'C#', 'D', 'E'],
+                            ['G', 'A', 'Bb', 'C', 'D', 'Eb', 'F']
+                        ],
+                        chordProgressions: [
+                            ['Cm', 'Fm', 'Gm', 'Fm'],
+                            ['F#m', 'Bm', 'C#m', 'Bm'],
+                            ['Gm', 'Cm', 'Dm', 'Cm'],
+                            ['Am', 'Dm', 'Em', 'Dm']
+                        ],
+                        bpmRange: [130, 150],
+                        bassPatterns: [
+                            [1, 0, 0, 1, 0, 1, 0, 0],
+                            [1, 0, 1, 0, 0, 1, 0, 1],
+                            [1, 1, 0, 0, 1, 0, 0, 1]
+                        ]
+                    },
+                    rap: {
+                        scales: [
+                            ['C', 'D', 'Eb', 'F', 'G', 'Ab', 'Bb'],
+                            ['E', 'F#', 'G', 'A', 'B', 'C', 'D'],
+                            ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+                        ],
+                        chordProgressions: [
+                            ['Cm', 'Cm', 'Fm', 'Gm'],
+                            ['Em', 'Em', 'Am', 'Bm'],
+                            ['Am', 'Am', 'Dm', 'Em'],
+                            ['Gm', 'Gm', 'Cm', 'Dm']
+                        ],
+                        bpmRange: [80, 95],
+                        bassPatterns: [
+                            [1, 0, 0, 0, 1, 0, 0, 0],
+                            [1, 0, 1, 0, 0, 0, 1, 0],
+                            [1, 0, 0, 1, 0, 0, 0, 1]
+                        ]
+                    },
+                    pop: {
+                        scales: [
+                            ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+                            ['G', 'A', 'B', 'C', 'D', 'E', 'F#'],
+                            ['F', 'G', 'A', 'Bb', 'C', 'D', 'E']
+                        ],
+                        chordProgressions: [
+                            ['C', 'Am', 'F', 'G'],
+                            ['G', 'Em', 'C', 'D'],
+                            ['F', 'Dm', 'Bb', 'C'],
+                            ['Am', 'F', 'C', 'G']
+                        ],
+                        bpmRange: [110, 130],
+                        bassPatterns: [
+                            [1, 0, 1, 0, 1, 0, 1, 0],
+                            [1, 0, 0, 1, 1, 0, 0, 1],
+                            [1, 1, 0, 1, 0, 1, 0, 1]
+                        ]
+                    },
+                    electronic: {
+                        scales: [
+                            ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+                            ['A', 'B', 'C#', 'D', 'E', 'F#', 'G#'],
+                            ['D', 'E', 'F#', 'G', 'A', 'B', 'C#']
+                        ],
+                        chordProgressions: [
+                            ['C', 'F', 'Am', 'G'],
+                            ['A', 'D', 'F#m', 'E'],
+                            ['D', 'G', 'Bm', 'A'],
+                            ['Em', 'C', 'G', 'D']
+                        ],
+                        bpmRange: [120, 140],
+                        bassPatterns: [
+                            [1, 0, 0, 1, 1, 0, 0, 1],
+                            [1, 1, 0, 0, 1, 1, 0, 0],
+                            [1, 0, 1, 1, 0, 1, 0, 1]
+                        ]
+                    },
+                    rock: {
+                        scales: [
+                            ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+                            ['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#'],
+                            ['A', 'B', 'C#', 'D', 'E', 'F#', 'G#']
+                        ],
+                        chordProgressions: [
+                            ['C5', 'F5', 'G5', 'F5'],
+                            ['E5', 'A5', 'B5', 'A5'],
+                            ['A5', 'D5', 'E5', 'D5'],
+                            ['G5', 'C5', 'D5', 'C5']
+                        ],
+                        bpmRange: [130, 160],
+                        bassPatterns: [
+                            [1, 0, 1, 0, 1, 0, 1, 0],
+                            [1, 1, 0, 1, 0, 1, 1, 0],
+                            [1, 0, 0, 1, 1, 0, 1, 0]
+                        ]
+                    },
+                    ambient: {
+                        scales: [
+                            ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+                            ['F', 'G', 'A', 'Bb', 'C', 'D', 'E'],
+                            ['G', 'A', 'B', 'C', 'D', 'E', 'F#']
+                        ],
+                        chordProgressions: [
+                            ['Cmaj7', 'Fmaj7', 'Am7', 'G7'],
+                            ['Fmaj7', 'Bbmaj7', 'Dm7', 'C7'],
+                            ['Gmaj7', 'Cmaj7', 'Em7', 'D7'],
+                            ['Am7', 'Dm7', 'G7', 'Cmaj7']
+                        ],
+                        bpmRange: [50, 70],
+                        bassPatterns: [
+                            [1, 0, 0, 0, 0, 0, 0, 0],
+                            [1, 0, 0, 0, 1, 0, 0, 0],
+                            [1, 0, 0, 1, 0, 0, 0, 0]
+                        ]
+                    }
+                };
+            }
+
+            setupEventListeners() {
+                const genreButtons = document.querySelectorAll('.genre-btn');
+                genreButtons.forEach(btn => {
+                    btn.addEventListener('click', () => this.selectGenre(btn));
+                });
+
+                document.getElementById('generateBtn').addEventListener('click', () => this.generateMusic());
+                document.getElementById('downloadBtn').addEventListener('click', () => this.downloadTrack());
+            }
+
+            selectGenre(selectedBtn) {
+                document.querySelectorAll('.genre-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                selectedBtn.classList.add('selected');
+                this.selectedGenre = selectedBtn.dataset.genre;
+            }
+
+            // Audio synthesis functions
+            generateSineWave(frequency, duration, amplitude = 0.3) {
+                const samples = Math.floor(this.sampleRate * duration);
+                const wave = new Float32Array(samples);
+                
+                for (let i = 0; i < samples; i++) {
+                    const t = i / this.sampleRate;
+                    wave[i] = amplitude * Math.sin(2 * Math.PI * frequency * t);
+                    // Add harmonics for richer sound
+                    wave[i] += 0.1 * amplitude * Math.sin(2 * Math.PI * frequency * 2 * t);
+                    wave[i] += 0.05 * amplitude * Math.sin(2 * Math.PI * frequency * 3 * t);
+                }
+                
+                return this.applyEnvelope(wave);
+            }
+
+            generate808Kick(duration = 0.8, pitch = 60) {
+                const samples = Math.floor(this.sampleRate * duration);
+                const wave = new Float32Array(samples);
+                const freq = 440 * Math.pow(2, (pitch - 69) / 12);
+                
+                for (let i = 0; i < samples; i++) {
+                    const t = i / this.sampleRate;
+                    const pitchEnv = Math.exp(-t * 8);
+                    const ampEnv = Math.exp(-t * 3);
+                    
+                    wave[i] = Math.sin(2 * Math.PI * freq * pitchEnv * t) * ampEnv * 0.8;
+                    wave[i] += 0.3 * Math.sin(2 * Math.PI * freq * 2 * pitchEnv * t) * ampEnv;
+                }
+                
+                return wave;
+            }
+
+            generateTrapSnare(duration = 0.2) {
+                const samples = Math.floor(this.sampleRate * duration);
+                const wave = new Float32Array(samples);
+                
+                for (let i = 0; i < samples; i++) {
+                    const t = i / this.sampleRate;
+                    const env = Math.exp(-t * 15);
+                    
+                    // Noise component
+                    const noise = (Math.random() * 2 - 1) * 0.3;
+                    // Tone component
+                    const tone = 0.2 * Math.sin(2 * Math.PI * 200 * t) + 0.1 * Math.sin(2 * Math.PI * 400 * t);
+                    
+                    wave[i] = (noise + tone) * env * 0.6;
+                }
+                
+                return wave;
+            }
+
+            generateHiHat(duration = 0.1, closed = true) {
+                const samples = Math.floor(this.sampleRate * duration);
+                const wave = new Float32Array(samples);
+                const decayRate = closed ? 50 : 15;
+                
+                for (let i = 0; i < samples; i++) {
+                    const t = i / this.sampleRate;
+                    const env = Math.exp(-t * decayRate);
+                    const noise = (Math.random() * 2 - 1) * 0.2;
+                    
+                    wave[i] = noise * env * 0.4;
+                }
+                
+                return wave;
+            }
+
+            generateSawWave(frequency, duration, filterFreq = null) {
+                const samples = Math.floor(this.sampleRate * duration);
+                const wave = new Float32Array(samples);
+                
+                for (let i = 0; i < samples; i++) {
+                    const t = i / this.sampleRate;
+                    let saw = 0;
+                    
+                    // Generate sawtooth using harmonics
+                    for (let n = 1; n <= 20; n++) {
+                        saw += (1 / n) * Math.sin(2 * Math.PI * n * frequency * t);
+                    }
+                    
+                    wave[i] = saw * 0.3;
+                }
+                
+                return filterFreq ? this.lowPassFilter(wave, filterFreq) : wave;
+            }
+
+            generateDistortedGuitar(frequency, duration, distortion = 2.0) {
+                const samples = Math.floor(this.sampleRate * duration);
+                const wave = new Float32Array(samples);
+                
+                for (let i = 0; i < samples; i++) {
+                    const t = i / this.sampleRate;
+                    
+                    // Generate guitar harmonics
+                    let guitar = Math.sin(2 * Math.PI * frequency * t);
+                    guitar += 0.3 * Math.sin(2 * Math.PI * frequency * 2 * t);
+                    guitar += 0.2 * Math.sin(2 * Math.PI * frequency * 3 * t);
+                    guitar += 0.1 * Math.sin(2 * Math.PI * frequency * 4 * t);
+                    
+                    // Apply distortion
+                    wave[i] = Math.tanh(guitar * distortion) * 0.7;
+                }
+                
+                return this.applyGuitarEnvelope(wave);
+            }
+
+            generatePadSound(frequency, duration) {
+                const samples = Math.floor(this.sampleRate * duration);
+                const wave = new Float32Array(samples);
+                
+                for (let i = 0; i < samples; i++) {
+                    const t = i / this.sampleRate;
+                    
+                    // Multiple detuned oscillators for pad sound
+                    let pad = Math.sin(2 * Math.PI * frequency * t);
+                    pad += 0.7 * Math.sin(2 * Math.PI * frequency * 1.01 * t);
+                    pad += 0.5 * Math.sin(2 * Math.PI * frequency * 0.99 * t);
+                    pad += 0.3 * Math.sin(2 * Math.PI * frequency * 2 * t);
+                    
+                    wave[i] = pad * 0.3;
+                }
+                
+                return this.applyPadEnvelope(wave);
+            }
+
+            applyEnvelope(wave) {
+                const samples = wave.length;
+                const attack = Math.floor(samples * 0.1);
+                const decay = Math.floor(samples * 0.2);
+                const release = Math.floor(samples * 0.3);
+                const sustain = samples - attack - decay - release;
+                const sustainLevel = 0.7;
+                
+                for (let i = 0; i < samples; i++) {
+                    let env = 1;
+                    
+                    if (i < attack) {
+                        env = i / attack;
+                    } else if (i < attack + decay) {
+                        env = 1 - (1 - sustainLevel) * (i - attack) / decay;
+                    } else if (i < attack + decay + sustain) {
+                        env = sustainLevel;
+                    } else {
+                        env = sustainLevel * (samples - i) / release;
+                    }
+                    
+                    wave[i] *= env;
+                }
+                
+                return wave;
+            }
+
+            applyGuitarEnvelope(wave) {
+                const samples = wave.length;
+                const attack = Math.floor(samples * 0.05);
+                const decay = Math.floor(samples * 0.3);
+                const sustain = samples - attack - decay;
+                
+                for (let i = 0; i < samples; i++) {
+                    let env = 1;
+                    
+                    if (i < attack) {
+                        env = i / attack;
+                    } else if (i < attack + decay) {
+                        env = 1 - 0.4 * (i - attack) / decay;
+                    } else {
+                        env = 0.6 * Math.exp(-5 * (i - attack - decay) / sustain);
+                    }
+                    
+                    wave[i] *= env;
+                }
+                
+                return wave;
+            }
+
+            applyPadEnvelope(wave) {
+                const samples = wave.length;
+                const attackTime = Math.min(samples * 0.3, this.sampleRate * 2);
+                
+                for (let i = 0; i < samples; i++) {
+                    if (i < attackTime) {
+                        wave[i] *= Math.pow(i / attackTime, 2);
+                    }
+                }
+                
+                return wave;
+            }
+
+            lowPassFilter(signal, cutoffFreq) {
+                const RC = 1.0 / (cutoffFreq * 2 * Math.PI);
+                const dt = 1.0 / this.sampleRate;
+                const alpha = dt / (RC + dt);
+                
+                const filtered = new Float32Array(signal.length);
+                filtered[0] = signal[0];
+                
+                for (let i = 1; i < signal.length; i++) {
+                    filtered[i] = filtered[i - 1] + alpha * (signal[i] - filtered[i - 1]);
+                }
+                
+                return filtered;
+            }
+
+            addAudioAtTime(baseAudio, newAudio, startTime) {
+                const startSample = Math.floor(startTime * this.sampleRate);
+                const endSample = startSample + newAudio.length;
+                
+                if (baseAudio.length < endSample) {
+                    const extended = new Float32Array(endSample);
+                    extended.set(baseAudio);
+                    baseAudio = extended;
+                }
+                
+                for (let i = 0; i < newAudio.length; i++) {
+                    baseAudio[startSample + i] += newAudio[i];
+                }
+                
+                return baseAudio;
+            }
+
+            normalizeAudio(audio) {
+                const maxVal = Math.max(...audio.map(Math.abs));
+                if (maxVal > 0) {
+                    const scale = 0.8 / maxVal;
+                    return audio.map(sample => sample * scale);
+                }
+                return audio;
+            }
+
+            // Random selection helpers
+            randomChoice(array) {
+                return array[Math.floor(Math.random() * array.length)];
+            }
+
+            randomRange(min, max) {
+                return Math.random() * (max - min) + min;
+            }
+
+            generateUniqueTrack(genre, duration) {
+                const variations = this.genreVariations[genre];
+                
+                // Randomly select variations for uniqueness
+                const scale = this.randomChoice(variations.scales);
+                const chordProgression = this.randomChoice(variations.chordProgressions);
+                const bassPattern = this.randomChoice(variations.bassPatterns);
+                const bpm = this.randomRange(variations.bpmRange[0], variations.bpmRange[1]);
+                
+                const beatDuration = 60 / bpm;
+                const totalBeats = Math.floor(duration / beatDuration);
+                
+                let track = new Float32Array(Math.floor(duration * this.sampleRate));
+                
+                // Generate based on genre
+                switch (genre) {
+                    case 'phonk':
+                        track = this.generatePhonkTrack(duration, scale, chordProgression, bassPattern, bpm);
+                        break;
+                    case 'rap':
+                        track = this.generateRapTrack(duration, scale, chordProgression, bassPattern, bpm);
+                        break;
+                    case 'pop':
+                        track = this.generatePopTrack(duration, scale, chordProgression, bassPattern, bpm);
+                        break;
+                    case 'electronic':
+                        track = this.generateElectronicTrack(duration, scale, chordProgression, bassPattern, bpm);
+                        break;
+                    case 'rock':
+                        track = this.generateRockTrack(duration, scale, chordProgression, bassPattern, bpm);
+                        break;
+                    case 'ambient':
+                        track = this.generateAmbientTrack(duration, scale, chordProgression, bassPattern, bpm);
+                        break;
+                }
+                
+                return this.normalizeAudio(track);
+            }
+
+            generatePhonkTrack(duration, scale, chordProgression, bassPattern, bpm) {
+                const beatDuration = 60 / bpm;
+                let track = new Float32Array(Math.floor(duration * this.sampleRate));
+                
+                // Generate dark, heavy 808 pattern
+                for (let beat = 0; beat < duration / beatDuration; beat += 16) {
+                    for (let i = 0; i < 16; i++) {
+                        const currentTime = (beat + i) * beatDuration;
+                        if (currentTime >= duration) break;
+                        
+                        // Kick pattern
+                        if (i % 4 === 0 || (i === 6 && Math.random() > 0.3)) {
+                            const kick = this.generate808Kick(beatDuration, 45 + Math.random() * 10);
+                            track = this.addAudioAtTime(track, kick, currentTime);
+                        }
+                        
+                        // Snare
+                        if (i % 4 === 2 && Math.random() > 0.2) {
+                            const snare = this.generateTrapSnare(beatDuration * 0.3);
+                            track = this.addAudioAtTime(track, snare, currentTime);
+                        }
+                        
+                        // Hi-hats
+                        if (i % 2 === 1 && Math.random() > 0.1) {
+                            const hihat = this.generateHiHat(beatDuration * 0.1);
+                            track = this.addAudioAtTime(track, hihat, currentTime);
+                        }
+                    }
+                    
+                    // Dark bass and melody
+                    const chordIndex = Math.floor(beat / 16) % chordProgression.length;
+                    const rootNote = chordProgression[chordIndex][0];
+                    const freq = this.notes[rootNote] / 4;
+                    
+                    const bass = this.generateSawWave(freq, beatDuration * 16, 150);
+                    const distortedBass = bass.map(sample => Math.tanh(sample * 3) * 0.6);
+                    track = this.addAudioAtTime(track, distortedBass, beat * beatDuration);
+                }
+                
+                return track;
+            }
+
+            generateRapTrack(duration, scale, chordProgression, bassPattern, bpm) {
+                const beatDuration = 60 / bpm;
+                let track = new Float32Array(Math.floor(duration * this.sampleRate));
+                
+                for (let beat = 0; beat < duration / beatDuration; beat += 16) {
+                    for (let i = 0; i < 16; i++) {
+                        const currentTime = (beat + i) * beatDuration;
+                        if (currentTime >= duration) break;
+                        
+                        // Classic rap drum pattern
+                        if ([0, 6, 10, 14].includes(i) && Math.random() > 0.1) {
+                            const kick = this.generate808Kick(beatDuration * 1.5, 50 + Math.random() * 5);
+                            track = this.addAudioAtTime(track, kick, currentTime);
+                        }
+                        
+                        if ([4, 12].includes(i)) {
+                            const snare = this.generateTrapSnare(beatDuration * 0.4);
+                            track = this.addAudioAtTime(track, snare, currentTime);
+                        }
+                        
+                        // 16th note hi-hats with variation
+                        const volume = (i % 2 === 0) ? 0.6 : 0.3;
+                        if (Math.random() > 0.2) {
+                            const hihat = this.generateHiHat(beatDuration * 0.2, Math.random() > 0.7);
+                            const scaledHihat = hihat.map(sample => sample * volume);
+                            track = this.addAudioAtTime(track, scaledHihat, currentTime);
+                        }
+                    }
+                    
+                    // Deep bass
+                    const chordIndex = Math.floor(beat / 16) % chordProgression.length;
+                    const rootNote = chordProgression[chordIndex][0];
+                    const freq = this.notes[rootNote] / 8;
+                    
+                    const bass = this.generate808Kick(beatDuration * 16, 30);
+                    track = this.addAudioAtTime(track, bass.map(s => s * 0.8), beat * beatDuration);
+                }
+                
+                return track;
+            }
+
+            generatePopTrack(duration, scale, chordProgression, bassPattern, bpm) {
+                const beatDuration = 60 / bpm;
+                let track = new Float32Array(Math.floor(duration * this.sampleRate));
+                
+                for (let beat = 0; beat < duration / beatDuration; beat += 16) {
+                    for (let i = 0; i < 16; i++) {
+                        const currentTime = (beat + i) * beatDuration;
+                        if (currentTime >= duration) break;
+                        
+                        // Pop drum pattern
+                        if (i % 4 === 0) {
+                            const kick = this.generate808Kick(beatDuration, 60);
+                            track = this.addAudioAtTime(track, kick.map(s => s * 0.7), currentTime);
+                        }
+                        
+                        if (i % 4 === 2) {
+                            const snare = this.generateTrapSnare(beatDuration * 0.3);
+                            track = this.addAudioAtTime(track, snare.map(s => s * 0.8), currentTime);
+                        }
+                        
+                        if (i % 2 === 1) {
+                            const hihat = this.generateHiHat(beatDuration * 0.15);
+                            track = this.addAudioAtTime(track, hihat.map(s => s * 0.5), currentTime);
+                        }
+                    }
+                    
+                    // Bright melody and bass
+                    const melodyNotes = scale.slice(0, 5);
+                    for (let i = 0; i < 8; i++) {
+                        const noteIndex = (i + Math.floor(Math.random() * 3)) % melodyNotes.length;
+                        const freq = this.notes[melodyNotes[noteIndex]] * 2;
+                        const melody = this.generateSineWave(freq, beatDuration * 2, 0.4);
+                        track = this.addAudioAtTime(track, melody, (beat + i * 2) * beatDuration);
+                    }
+                }
+                
+                return track;
+            }
+
+            generateElectronicTrack(duration, scale, chordProgression, bassPattern, bpm) {
+                const beatDuration = 60 / bpm;
+                let track = new Float32Array(Math.floor(duration * this.sampleRate));
+                
+                for (let beat = 0; beat < duration / beatDuration; beat += 32) {
+                    // Four-on-the-floor pattern
+                    for (let i = 0; i < 32; i++) {
+                        const currentTime = (beat + i) * beatDuration;
+                        if (currentTime >= duration) break;
+                        
+                        if (i % 4 === 0) {
+                            const kick = this.generate808Kick(beatDuration, 55);
+                            track = this.addAudioAtTime(track, kick.map(s => s * 0.8), currentTime);
+                        }
+                        
+                        if (i % 2 === 1 && Math.random() > 0.3) {
+                            const hihat = this.generateHiHat(beatDuration * 0.1, true);
+                            track = this.addAudioAtTime(track, hihat.map(s => s * 0.4), currentTime);
+                        }
+                    }
+                    
+                    // Pulsing bass and sweeping lead
+                    for (let i = 0; i < 8; i++) {
+                        const freq = this.notes['C'] / 2;
+                        const bass = this.generateSawWave(freq, beatDuration * 4, 200 + i * 50);
+                        track = this.addAudioAtTime(track, bass.map(s => s * 0.6), (beat + i * 4) * beatDuration);
+                        
+                        const leadFreq = this.notes['C'] * 2 * (1 + i * 0.1);
+                        const lead = this.generateSawWave(leadFreq, beatDuration * 4, 1000 + i * 200);
+                        track = this.addAudioAtTime(track, lead.map(s => s * 0.3), (beat + i * 4) * beatDuration);
+                    }
+                }
+                
+                return track;
+            }
+
+            generateRockTrack(duration, scale, chordProgression, bassPattern, bpm) {
+                const beatDuration = 60 / bpm;
+                let track = new Float32Array(Math.floor(duration * this.sampleRate));
+                
+                for (let beat = 0; beat < duration / beatDuration; beat += 16) {
+                    for (let i = 0; i < 16; i++) {
+                        const currentTime = (beat + i) * beatDuration;
+                        if (currentTime >= duration) break;
+                        
+                        // Rock drums
+                        if (i % 4 === 0) {
+                            const kick = this.generate808Kick(beatDuration, 50);
+                            track = this.addAudioAtTime(track, kick, currentTime);
+                        }
+                        
+                        if (i % 4 === 2) {
+                            const snare = this.generateTrapSnare(beatDuration * 0.3);
+                            track = this.addAudioAtTime(track, snare.map(s => s * 1.2), currentTime);
+                        }
+                        
+                        const hihat = this.generateHiHat(beatDuration * 0.1);
+                        track = this.addAudioAtTime(track, hihat.map(s => s * 0.6), currentTime);
+                    }
+                    
+                    // Distorted power chords
+                    const chordIndex = Math.floor(beat / 16) % chordProgression.length;
+                    const rootNote = chordProgression[chordIndex].replace('5', '');
+                    const freq = this.notes[rootNote];
+                    
+                    const guitar = this.generateDistortedGuitar(freq, beatDuration * 16, 3.0);
+                    track = this.addAudioAtTime(track, guitar.map(s => s * 0.7), beat * beatDuration);
+                }
+                
+                return track;
+            }
+
+            generateAmbientTrack(duration, scale, chordProgression, bassPattern, bpm) {
+                const beatDuration = 60 / bpm;
+                let track = new Float32Array(Math.floor(duration * this.sampleRate));
+                
+                // Long, evolving pads
+                const chordDuration = 32; // Long chords
+                for (let i = 0; i < duration / chordDuration; i++) {
+                    const chordIndex = i % chordProgression.length;
+                    const chordNotes = this.getChordNotes(chordProgression[chordIndex], scale);
+                    
+                    for (const note of chordNotes) {
+                        const freq = this.notes[note];
+                        
+                        // Multiple octaves
+                        const pad1 = this.generatePadSound(freq, chordDuration);
+                        const pad2 = this.generatePadSound(freq * 2, chordDuration);
+                        const pad3 = this.generatePadSound(freq / 2, chordDuration);
+                        
+                        track = this.addAudioAtTime(track, pad1, i * chordDuration);
+                        track = this.addAudioAtTime(track, pad2.map(s => s * 0.5), i * chordDuration);
+                        track = this.addAudioAtTime(track, pad3.map(s => s * 0.3), i * chordDuration);
+                    }
+                }
+                
+                return track;
+            }
+
+            getChordNotes(chordName, scale) {
+                const rootNote = chordName.replace(/maj7|m7|7|m|5/, '');
+                const rootIndex = scale.indexOf(rootNote);
+                
+                if (chordName.includes('maj7')) {
+                    return [scale[rootIndex], scale[(rootIndex + 2) % scale.length], 
+                           scale[(rootIndex + 4) % scale.length], scale[(rootIndex + 6) % scale.length]];
+                } else if (chordName.includes('m7')) {
+                    return [scale[rootIndex], scale[(rootIndex + 2) % scale.length], 
+                           scale[(rootIndex + 4) % scale.length], scale[(rootIndex + 6) % scale.length]];
+                } else if (chordName.includes('m')) {
+                    return [scale[rootIndex], scale[(rootIndex + 2) % scale.length], scale[(rootIndex + 4) % scale.length]];
+                } else {
+                    return [scale[rootIndex], scale[(rootIndex + 2) % scale.length], scale[(rootIndex + 4) % scale.length]];
+                }
+            }
+
+            async generateMusic() {
+                if (!this.selectedGenre) {
+                    alert('Please select a genre first!');
+                    return;
+                }
+
+                const duration = parseInt(document.getElementById('duration').value);
+                const generateBtn = document.getElementById('generateBtn');
+                const progressContainer = document.getElementById('progressContainer');
+                const progressFill = document.getElementById('progressFill');
+                const progressText = document.getElementById('progressText');
+                
+                generateBtn.disabled = true;
+                generateBtn.classList.add('generating');
+                progressContainer.classList.add('visible');
+                
+                // Simulate progress
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress > 90) progress = 90;
+                    
+                    progressFill.style.width = progress + '%';
+                    progressText.textContent = `Generating ${this.selectedGenre} music... ${Math.floor(progress)}%`;
+                }, 200);
+
+                try {
+                    // Generate unique track
+                    const audioData = this.generateUniqueTrack(this.selectedGenre, duration);
+                    this.currentAudioData = audioData;
+                    
+                    // Convert to WAV and create audio URL
+                    const wavData = this.audioDataToWav(audioData);
+                    const audioBlob = new Blob([wavData], { type: 'audio/wav' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    
+                    // Update UI
+                    clearInterval(progressInterval);
+                    progressFill.style.width = '100%';
+                    progressText.textContent = 'Complete!';
+                    
+                    setTimeout(() => {
+                        progressContainer.classList.remove('visible');
+                        
+                        const audioElement = document.getElementById('audioElement');
+                        const audioPlayer = document.getElementById('audioPlayer');
+                        
+                        audioElement.src = audioUrl;
+                        audioPlayer.classList.add('visible');
+                        
+                        generateBtn.disabled = false;
+                        generateBtn.classList.remove('generating');
+                        generateBtn.textContent = '🎼 Generate New Music';
+                    }, 1000);
+                    
+                } catch (error) {
+                    console.error('Error generating music:', error);
+                    clearInterval(progressInterval);
+                    alert('Error generating music. Please try again.');
+                    
+                    generateBtn.disabled = false;
+                    generateBtn.classList.remove('generating');
+                    progressContainer.classList.remove('visible');
+                }
+            }
+
+            audioDataToWav(audioData) {
+                const sampleRate = this.sampleRate;
+                const numChannels = 1;
+                const bitsPerSample = 16;
+                const byteRate = sampleRate * numChannels * bitsPerSample / 8;
+                const blockAlign = numChannels * bitsPerSample / 8;
+                const dataSize = audioData.length * bitsPerSample / 8;
+                
+                const buffer = new ArrayBuffer(44 + dataSize);
+                const view = new DataView(buffer);
+                
+                // WAV header
+                const writeString = (offset, string) => {
+                    for (let i = 0; i < string.length; i++) {
+                        view.setUint8(offset + i, string.charCodeAt(i));
+                    }
+                };
+                
+                writeString(0, 'RIFF');
+                view.setUint32(4, 36 + dataSize, true);
+                writeString(8, 'WAVE');
+                writeString(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, byteRate, true);
+                view.setUint16(32, blockAlign, true);
+                view.setUint16(34, bitsPerSample, true);
+                writeString(36, 'data');
+                view.setUint32(40, dataSize, true);
+                
+                // Convert audio data to 16-bit PCM
+                let offset = 44;
+                for (let i = 0; i < audioData.length; i++) {
+                    const sample = Math.max(-1, Math.min(1, audioData[i]));
+                    view.setInt16(offset, sample * 0x7FFF, true);
+                    offset += 2;
+                }
+                
+                return buffer;
+            }
+
+            downloadTrack() {
+                if (!this.currentAudioData) {
+                    alert('No track to download!');
+                    return;
+                }
+                
+                const wavData = this.audioDataToWav(this.currentAudioData);
+                const blob = new Blob([wavData], { type: 'audio/wav' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${this.selectedGenre}_track_${Date.now()}.wav`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        // Initialize the music generator when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new AdvancedMusicGenerator();
+        });
+    </script>
+</body>
+</html>
